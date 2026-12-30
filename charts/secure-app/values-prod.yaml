@@ -1,9 +1,9 @@
 replicaCount: 2
 
 image:
-  pullPolicy: Always
-  # In real GitOps prod workflows, pin an immutable tag or digest updated by CI/image-updater.
-  tag: "main"
+  pullPolicy: IfNotPresent
+  # Pinned immutable digest verified with Cosign Keyless (OIDC + Rekor)
+  digest: "sha256:8a62b829fdc21636359a30e0e7e8280bd27216a9909033b3647e56203fd863e7"
 
 config:
   NODE_ENV: "production"
