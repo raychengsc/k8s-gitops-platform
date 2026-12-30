@@ -1,9 +1,20 @@
 replicaCount: 1
 
 image:
+  # Temporary multi-arch non-root image for local Apple Silicon (arm64) kind lab
+  repository: nginxinc/nginx-unprivileged
   pullPolicy: IfNotPresent
-  # Pinned immutable digest verified with Cosign Keyless
-  digest: "sha256:8a62b829fdc21636359a30e0e7e8280bd27216a9909033b3647e56203fd863e7"
+  tag: "1.27-alpine"
+  digest: ""
+
+service:
+  targetPort: 8080
+
+probes:
+  path: /
+
+securityContext:
+  readOnlyRootFilesystem: false
 
 config:
   NODE_ENV: "development"
