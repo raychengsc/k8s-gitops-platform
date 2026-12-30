@@ -1,8 +1,0 @@
-{{- if .Values.dummyConfigMap }}
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: {{ include "secure-app.fullname" . }}-drill5
-data:
-  purpose: "test-prune-behavior"
-{{- end }}
