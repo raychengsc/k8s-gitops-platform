@@ -4,7 +4,7 @@ image:
   # Temporary multi-arch non-root image for local Apple Silicon (arm64) kind lab
   repository: nginxinc/nginx-unprivileged
   pullPolicy: IfNotPresent
-  tag: "1.27-alpine"
+  tag: "does-not-exist-999"
   digest: ""
 
 service:
