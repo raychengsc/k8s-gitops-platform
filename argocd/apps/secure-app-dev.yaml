@@ -21,9 +21,16 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: dev
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: secure-app
+      jsonPointers:
+        - /spec/replicas
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=false
+      - RespectIgnoreDifferences=true
