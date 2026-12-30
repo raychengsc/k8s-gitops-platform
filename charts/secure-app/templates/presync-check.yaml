@@ -1,0 +1,26 @@
+{{- if eq .Values.config.APP_ENV "dev" }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "secure-app.fullname" . }}-presync-check
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: check
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              LEVEL={{ .Values.config.LOG_LEVEL | quote }}
+              case "$LEVEL" in
+                debug|info|warn|error) echo "PreSync PASS: LOG_LEVEL=$LEVEL" ;;
+                *) echo "PreSync FAIL: invalid LOG_LEVEL=$LEVEL" && exit 1 ;;
+              esac
+{{- end }}
