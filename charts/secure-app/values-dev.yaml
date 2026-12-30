@@ -19,7 +19,7 @@ securityContext:
 config:
   NODE_ENV: "development"
   APP_ENV: "dev"
-  LOG_LEVEL: "warn"
+  LOG_LEVEL: "debug"
 
 resources:
   requests:
