@@ -19,7 +19,7 @@ securityContext:
 config:
   NODE_ENV: "development"
   APP_ENV: "dev"
-  LOG_LEVEL: "debug"
+  LOG_LEVEL: "invalid-xyz"
 
 resources:
   requests:
