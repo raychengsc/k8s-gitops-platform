@@ -1,0 +1,14 @@
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local secrets & kubeconfigs
+*.kubeconfig
+.env
+.env.*
+secrets/
+
+# Helm packages & temp renders
+charts/**/*.tgz
+rendered/

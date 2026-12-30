@@ -1,0 +1,19 @@
+replicaCount: 2
+
+image:
+  pullPolicy: Always
+  # In real GitOps prod workflows, pin an immutable tag or digest updated by CI/image-updater.
+  tag: "main"
+
+config:
+  NODE_ENV: "production"
+  APP_ENV: "prod"
+  LOG_LEVEL: "info"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 300m
+    memory: 128Mi
