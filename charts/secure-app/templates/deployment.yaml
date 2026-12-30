@@ -13,7 +13,7 @@ spec:
     metadata:
       annotations:
         # Triggers a rolling restart whenever ConfigMap contents change
-        # checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
       labels:
         {{- include "secure-app.selectorLabels" . | nindent 8 }}
     spec:
