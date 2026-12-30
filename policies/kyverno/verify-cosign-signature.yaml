@@ -26,9 +26,10 @@ spec:
   matchImageReferences:
     # Match all images in prod so unsigned third-party images (e.g., nginx) are also blocked
     - glob: "*"
-  mutateDigest: true
-  verifyDigest: true
-  required: true
+  validationConfigurations:
+    mutateDigest: true
+    verifyDigest: true
+    required: true
   attestors:
     - name: github-actions-keyless
       cosign:
