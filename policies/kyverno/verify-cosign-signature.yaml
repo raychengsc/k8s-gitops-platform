@@ -1,5 +1,5 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
 metadata:
   name: verify-cosign-signature-prod
   annotations:
@@ -7,35 +7,36 @@ metadata:
     policies.kyverno.io/category: Supply Chain Security
     policies.kyverno.io/severity: high
     policies.kyverno.io/description: >-
-      Blocks any Pod in the prod namespace unless its image digest has a valid
-      Cosign Keyless signature issued by GitHub Actions OIDC for the main branch
-      of raychengsc/secure-cicd-pipeline-gha and recorded in Rekor.
+      Blocks any Pod in namespaces labeled environment=prod unless its container
+      images have a valid Cosign Keyless signature issued by GitHub Actions OIDC
+      for the main branch of raychengsc/secure-cicd-pipeline-gha.
 spec:
-  validationFailureAction: Enforce
-  # Avoid re-verifying already-running pods against Rekor on background scans
-  background: false
+  validationActions:
+    - Deny
   failurePolicy: Fail
-  rules:
-    - name: verify-github-oidc-keyless
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-              namespaces:
-                - prod
-      verifyImages:
-        - imageReferences:
-            # Scope "*" within prod so unsigned third-party images (e.g., nginx) are also blocked
-            - "*"
-          attestors:
-            - count: 1
-              entries:
-                - keyless:
-                    subject: "https://github.com/raychengsc/secure-cicd-pipeline-gha/.github/workflows/ci.yml@refs/heads/main"
-                    issuer: "https://token.actions.githubusercontent.com"
-                    rekor:
-                      url: "https://rekor.sigstore.dev"
-          mutateDigest: true
-          verifyDigest: true
-          required: true
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        environment: prod
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    # Match all images in prod so unsigned third-party images (e.g., nginx) are also blocked
+    - glob: "*"
+  mutateDigest: true
+  verifyDigest: true
+  required: true
+  attestors:
+    - name: github-actions-keyless
+      cosign:
+        keyless:
+          identities:
+            - issuer: "https://token.actions.githubusercontent.com"
+              subject: "https://github.com/raychengsc/secure-cicd-pipeline-gha/.github/workflows/ci.yml@refs/heads/main"
+  validations:
+    - message: "Container image must be signed via Cosign Keyless by raychengsc/secure-cicd-pipeline-gha (ci.yml@refs/heads/main)."
+      expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors['github-actions-keyless']])).all(e, e > 0)
