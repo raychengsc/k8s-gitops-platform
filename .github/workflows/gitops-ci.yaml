@@ -1,0 +1,46 @@
+name: GitOps CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Lint Helm Chart & Validate Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+
+      - name: Lint Helm chart (dev & prod)
+        run: |
+          helm lint charts/secure-app -f charts/secure-app/values-dev.yaml
+          helm lint charts/secure-app -f charts/secure-app/values-prod.yaml
+
+      - name: Render Helm templates
+        run: |
+          mkdir -p /tmp/rendered
+          helm template secure-app charts/secure-app -n dev -f charts/secure-app/values-dev.yaml > /tmp/rendered/dev.yaml
+          helm template secure-app charts/secure-app -n prod -f charts/secure-app/values-prod.yaml > /tmp/rendered/prod.yaml
+
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar -xz -C /usr/local/bin kubeconform
+          kubeconform -v
+
+      - name: Validate Kubernetes schemas (dev, prod, cluster)
+        run: |
+          kubeconform -strict -summary -ignore-missing-schemas \
+            /tmp/rendered/dev.yaml \
+            /tmp/rendered/prod.yaml \
+            cluster/namespaces.yaml
